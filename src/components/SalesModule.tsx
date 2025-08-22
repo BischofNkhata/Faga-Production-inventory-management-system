@@ -10,6 +10,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { ShoppingCart, Package, TrendingUp, Users, Eye, Plus, Search } from 'lucide-react';
 import { farmAPI } from '../utils/supabase/client';
+import { formatMWK } from '../utils/format';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend } from './ui/chart';
+import { BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 export function SalesModule() {
   const [selectedProduct, setSelectedProduct] = useState('');
@@ -225,10 +228,10 @@ export function SalesModule() {
 
       <Tabs defaultValue="inventory" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="inventory">Live Inventory</TabsTrigger>
-          <TabsTrigger value="orders">Orders</TabsTrigger>
-          <TabsTrigger value="customers">Customers</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          <TabsTrigger value="inventory" className="flex items-center gap-2"><Package className="w-4 h-4" /> Live Inventory</TabsTrigger>
+          <TabsTrigger value="orders" className="flex items-center gap-2"><ShoppingCart className="w-4 h-4" /> Orders</TabsTrigger>
+          <TabsTrigger value="customers" className="flex items-center gap-2"><Users className="w-4 h-4" /> Customers</TabsTrigger>
+          <TabsTrigger value="analytics" className="flex items-center gap-2"><TrendingUp className="w-4 h-4" /> Analytics</TabsTrigger>
         </TabsList>
 
         <TabsContent value="inventory" className="space-y-6">
@@ -263,15 +266,19 @@ export function SalesModule() {
                       </div>
                       <div>
                         <h3 className="font-semibold">{item.product} - {item.breed}</h3>
-                        <p className="text-sm text-gray-600">${item.price} per {item.unit}</p>
+                        <p className="text-sm text-gray-600">{formatMWK(item.price)} per {item.unit}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="text-right">
                         <p className="font-semibold">{item.available} {item.unit}s</p>
-                        <Badge variant={item.available > 100 ? 'default' : item.available > 50 ? 'secondary' : 'destructive'}>
-                          {item.available > 100 ? 'In Stock' : item.available > 50 ? 'Low Stock' : 'Very Low'}
-                        </Badge>
+                        {item.available > 100 ? (
+                          <Badge className="bg-green-600 text-white">Good</Badge>
+                        ) : item.available > 50 ? (
+                          <Badge className="bg-yellow-500 text-white">Warning</Badge>
+                        ) : (
+                          <Badge className="bg-red-600 text-white">High Warning</Badge>
+                        )}
                       </div>
                       <Button size="sm" className="bg-red-600 hover:bg-red-700">
                         <ShoppingCart className="w-4 h-4 mr-1" />
@@ -310,7 +317,7 @@ export function SalesModule() {
                       <TableCell>{order.customer}</TableCell>
                       <TableCell>{order.product}</TableCell>
                       <TableCell>{order.quantity}</TableCell>
-                      <TableCell>${order.value}</TableCell>
+                      <TableCell>{formatMWK(order.value)}</TableCell>
                       <TableCell>
                         <Select 
                           value={order.status} 
@@ -371,7 +378,7 @@ export function SalesModule() {
                   <div className="mt-4 pt-4 border-t">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Total Value:</span>
-                      <span className="font-semibold">${customer.value}</span>
+                      <span className="font-semibold">{formatMWK(customer.value)}</span>
                     </div>
                   </div>
                 </CardContent>
@@ -410,7 +417,7 @@ export function SalesModule() {
                     </div>
                     <div className="flex justify-between font-semibold pt-2 border-t">
                       <span>Revenue:</span>
-                      <span className="text-green-600">${data.revenue}</span>
+                      <span className="text-green-600">{formatMWK(data.revenue)}</span>
                     </div>
                   </div>
                 </CardContent>
@@ -424,6 +431,28 @@ export function SalesModule() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
+                <div className="w-full">
+                  {/* Simple Revenue by Period Bar Chart */}
+                  <div className="w-full">
+                    <div className="h-64">
+                      <ChartContainer
+                        config={{
+                          revenue: { label: 'Revenue', color: 'rgb(22, 163, 74)' }, // green
+                        }}
+                        className="w-full"
+                      >
+                        <BarChart data={salesData}>
+                          <CartesianGrid strokeDasharray="3 3" />
+                          <XAxis dataKey="period" />
+                          <YAxis />
+                          <ChartTooltip content={<ChartTooltipContent />} />
+                          <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4,4,0,0]} />
+                          <ChartLegend />
+                        </BarChart>
+                      </ChartContainer>
+                    </div>
+                  </div>
+                </div>
                 <div className="flex items-center justify-between p-4 bg-green-50 rounded">
                   <div>
                     <h4 className="font-semibold text-green-800">Best Performing Product</h4>
@@ -434,7 +463,7 @@ export function SalesModule() {
                 <div className="flex items-center justify-between p-4 bg-blue-50 rounded">
                   <div>
                     <h4 className="font-semibold text-blue-800">Top Customer</h4>
-                    <p className="text-sm text-blue-600">City Butchery - $3,200 total value</p>
+                    <p className="text-sm text-blue-600">City Butchery - {formatMWK(3200)} total value</p>
                   </div>
                   <Badge className="bg-blue-600">15 orders</Badge>
                 </div>

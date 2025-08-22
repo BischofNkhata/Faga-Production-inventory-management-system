@@ -156,10 +156,10 @@ export function FarmWorkerModule() {
 
       <Tabs defaultValue="egg-collection" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="egg-collection">Egg Collection</TabsTrigger>
-          <TabsTrigger value="incubation">Incubation</TabsTrigger>
-          <TabsTrigger value="batches">Batch Tracking</TabsTrigger>
-          <TabsTrigger value="processing">Processing</TabsTrigger>
+          <TabsTrigger value="egg-collection" className="flex items-center gap-2"><Egg className="w-4 h-4" /> Egg Collection</TabsTrigger>
+          <TabsTrigger value="incubation" className="flex items-center gap-2"><Thermometer className="w-4 h-4" /> Incubation</TabsTrigger>
+          <TabsTrigger value="batches" className="flex items-center gap-2"><Clock className="w-4 h-4" /> Batch Tracking</TabsTrigger>
+          <TabsTrigger value="processing" className="flex items-center gap-2"><ArrowRight className="w-4 h-4" /> Processing</TabsTrigger>
         </TabsList>
 
         <TabsContent value="egg-collection" className="space-y-6">

@@ -39,6 +39,7 @@ import {
   UserPlus,
   Database,
   AlertCircle,
+  UserCircle,
 } from "lucide-react";
 
 export default function App() {
@@ -615,47 +616,30 @@ export default function App() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <img
                 src={farmLogo}
                 alt="Faga Poultry Farm"
-                className="h-12 w-auto"
+                className="h-10 sm:h-12 w-auto"
               />
-              <div>
-                <h1 className="text-red-600 text-xl font-bold">
+              <div className="min-w-0">
+                <h1 className="text-red-600 text-lg sm:text-xl font-bold truncate">
                   FAGA POULTRY FARM
                 </h1>
-                <p className="text-gray-600 text-sm">
+                <p className="text-gray-600 text-xs sm:text-sm truncate">
                   Production Management System
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="text-right text-sm">
-                <p className="font-medium">
-                  {userSession.user.user_metadata.name}
-                </p>
-                <p className="text-gray-600">
-                  {userSession.user.email}
-                </p>
+            <div className="flex items-center gap-2 sm:gap-4">
+              <div className="flex items-center gap-2">
+                <UserCircle className="w-6 h-6 text-gray-500" />
+                <span className="font-medium text-sm sm:text-base truncate max-w-[140px] sm:max-w-none">
+                  {userSession?.user?.user_metadata?.name || "User"}
+                </span>
               </div>
-              <Badge
-                variant="secondary"
-                className="flex items-center gap-2"
-              >
-                {currentRole && (
-                  <currentRole.icon className="w-4 h-4" />
-                )}
-                {currentRole?.name}
-              </Badge>
-              <Button
-                variant="outline"
-                onClick={() => setCurrentUser("")}
-              >
-                Switch Module
-              </Button>
               <Button variant="outline" onClick={handleSignOut}>
                 Sign Out
               </Button>

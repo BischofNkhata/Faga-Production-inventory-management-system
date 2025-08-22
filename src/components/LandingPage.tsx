@@ -79,9 +79,9 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-yellow-50">
+    <div className="h-screen overflow-hidden flex flex-col bg-gradient-to-br from-red-50 via-white to-yellow-50">
       {/* Hero Section */}
-      <div className="relative overflow-hidden">
+      <div className="relative">
         <div className="absolute inset-0 bg-gradient-to-r from-red-600/10 to-yellow-600/10"></div>
         
         {/* Header */}
@@ -104,7 +104,7 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
         </div>
 
         {/* Hero Content */}
-        <div className="relative max-w-7xl mx-auto px-6 py-20">
+        <div className="relative max-w-7xl mx-auto px-6 py-8 lg:py-12">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8">
               <Badge variant="secondary" className="w-fit">
@@ -123,18 +123,24 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-4">
+              {/* Horizontal Nav with Icons to avoid scrolling */}
+              <div className="flex flex-wrap gap-3">
                 <Button onClick={onGetStarted} size="lg" className="bg-red-600 hover:bg-red-700">
-                  Start Managing Your Farm
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  <Users className="mr-2 h-5 w-5" /> Get Started
                 </Button>
-                <Button variant="outline" size="lg" className="border-red-200 text-red-600 hover:bg-red-50">
-                  Learn More
+                <Button onClick={onGetStarted} variant="outline" size="lg" className="border-red-200 text-red-600 hover:bg-red-50">
+                  <Egg className="mr-2 h-5 w-5" /> Farm Worker
+                </Button>
+                <Button onClick={onGetStarted} variant="outline" size="lg" className="border-red-200 text-red-600 hover:bg-red-50">
+                  <Package className="mr-2 h-5 w-5" /> Sales
+                </Button>
+                <Button onClick={onGetStarted} variant="outline" size="lg" className="border-red-200 text-red-600 hover:bg-red-50">
+                  <BarChart3 className="mr-2 h-5 w-5" /> Manager
                 </Button>
               </div>
 
               {/* Stats */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-8 border-t border-gray-200">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-6 border-t border-gray-200">
                 {stats.map((stat, index) => (
                   <div key={index} className="text-center">
                     <div className="flex justify-center mb-2">
@@ -186,8 +192,8 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
         </div>
       </div>
 
-      {/* Features Section */}
-      <div className="py-20 bg-white">
+      {/* Features Section (hidden to keep landing page unscrollable) */}
+      <div className="hidden">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
             <Badge variant="secondary" className="mb-4">Features</Badge>
@@ -217,8 +223,8 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
         </div>
       </div>
 
-      {/* Breeds Section */}
-      <div className="py-20 bg-gray-50">
+      {/* Breeds Section (hidden) */}
+      <div className="hidden">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
             <Badge variant="secondary" className="mb-4">Breed Management</Badge>
@@ -243,8 +249,8 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
         </div>
       </div>
 
-      {/* CTA Section */}
-      <div className="py-20 bg-gradient-to-r from-red-600 to-red-700">
+      {/* CTA Section (hidden) */}
+      <div className="hidden">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <h3 className="text-3xl lg:text-4xl font-bold text-white mb-6">
             Ready to Transform Your Farm Management?
@@ -289,8 +295,8 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="py-12 bg-gray-900">
+      {/* Footer (hidden) */}
+      <div className="hidden">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="flex items-center gap-4 mb-4 md:mb-0">

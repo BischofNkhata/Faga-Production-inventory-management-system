@@ -12,6 +12,7 @@ import {
   Thermometer, Clock, ArrowUp, ArrowDown 
 } from 'lucide-react';
 import { farmAPI } from '../utils/supabase/client';
+import { formatMWK } from '../utils/format';
 
 export function ManagerModule() {
   const [selectedPeriod, setSelectedPeriod] = useState('week');
@@ -50,12 +51,12 @@ export function ManagerModule() {
 
   // Calculate KPIs from real data
   const kpiData = analytics ? [
-    { title: 'Total Revenue', value: `$${analytics.revenue?.month || 0}`, change: '+12%', trend: 'up', color: 'text-green-600' },
+    { title: 'Total Revenue', value: `${formatMWK(analytics.revenue?.month || 0)}`, change: '+12%', trend: 'up', color: 'text-green-600' },
     { title: 'Active Batches', value: `${analytics.activeBatches || 0}`, change: '+3', trend: 'up', color: 'text-blue-600' },
     { title: 'Total Birds', value: `${analytics.totalBirds || 0}`, change: '+150', trend: 'up', color: 'text-purple-600' },
     { title: 'Mortality Rate', value: analytics.totalBirds > 0 ? `${((analytics.totalMortality / analytics.totalBirds) * 100).toFixed(1)}%` : '0%', change: '-0.5%', trend: 'down', color: 'text-red-600' }
   ] : [
-    { title: 'Total Revenue', value: '$24,500', change: '+12%', trend: 'up', color: 'text-green-600' },
+    { title: 'Total Revenue', value: formatMWK(24500), change: '+12%', trend: 'up', color: 'text-green-600' },
     { title: 'Active Batches', value: '18', change: '+3', trend: 'up', color: 'text-blue-600' },
     { title: 'Mortality Rate', value: '2.1%', change: '-0.5%', trend: 'down', color: 'text-red-600' },
     { title: 'Capacity Utilization', value: '87%', change: '+5%', trend: 'up', color: 'text-orange-600' }
@@ -85,7 +86,7 @@ export function ManagerModule() {
   ];
 
   const pendingApprovals = [
-    { id: 'APP001', type: 'High-value Sale', description: 'City Butchery - $2,500 order', amount: 2500 },
+    { id: 'APP001', type: 'High-value Sale', description: 'City Butchery - MWK 2,500 order', amount: 2500 },
     { id: 'APP002', type: 'Production Plan', description: 'Q1 2024 Breeding Schedule', amount: null },
     { id: 'APP003', type: 'Equipment Purchase', description: 'New Incubator Unit', amount: 5000 }
   ];
@@ -155,9 +156,13 @@ export function ManagerModule() {
                   {alert.type === 'info' && <Activity className="w-5 h-5 text-blue-600" />}
                   <span>{alert.message}</span>
                 </div>
-                <Badge variant={alert.priority === 'high' ? 'destructive' : alert.priority === 'medium' ? 'secondary' : 'default'}>
-                  {alert.priority}
-                </Badge>
+                {alert.priority === 'high' ? (
+                  <Badge className="bg-red-600 text-white">High Warning</Badge>
+                ) : alert.priority === 'medium' ? (
+                  <Badge className="bg-yellow-500 text-white">Warning</Badge>
+                ) : (
+                  <Badge className="bg-green-600 text-white">Good</Badge>
+                )}
               </div>
             ))}
           </div>
@@ -166,10 +171,10 @@ export function ManagerModule() {
 
       <Tabs defaultValue="facilities" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="facilities">Facilities</TabsTrigger>
-          <TabsTrigger value="performance">Performance</TabsTrigger>
-          <TabsTrigger value="approvals">Approvals</TabsTrigger>
-          <TabsTrigger value="planning">Planning</TabsTrigger>
+          <TabsTrigger value="facilities" className="flex items-center gap-2"><Package className="w-4 h-4" /> Facilities</TabsTrigger>
+          <TabsTrigger value="performance" className="flex items-center gap-2"><TrendingUp className="w-4 h-4" /> Performance</TabsTrigger>
+          <TabsTrigger value="approvals" className="flex items-center gap-2"><CheckCircle className="w-4 h-4" /> Approvals</TabsTrigger>
+          <TabsTrigger value="planning" className="flex items-center gap-2"><Calendar className="w-4 h-4" /> Planning</TabsTrigger>
         </TabsList>
 
         <TabsContent value="facilities" className="space-y-6">
@@ -184,9 +189,11 @@ export function ManagerModule() {
                         {facility.occupied} of {facility.capacity} units occupied
                       </p>
                     </div>
-                    <Badge variant={facility.status === 'near-capacity' ? 'destructive' : 'default'}>
-                      {facility.status === 'near-capacity' ? 'Near Capacity' : 'Optimal'}
-                    </Badge>
+                    {facility.status === 'near-capacity' ? (
+                      <Badge className="bg-yellow-500 text-white">Warning</Badge>
+                    ) : (
+                      <Badge className="bg-green-600 text-white">Good</Badge>
+                    )}
                   </div>
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
@@ -236,7 +243,7 @@ export function ManagerModule() {
                           {breed.hatchRate}%
                         </span>
                       </TableCell>
-                      <TableCell>${breed.revenue.toLocaleString()}</TableCell>
+                      <TableCell>{formatMWK(breed.revenue)}</TableCell>
                       <TableCell>
                         <Badge variant={
                           breed.mortality < 2 && breed.hatchRate > 90 ? 'default' :
@@ -268,7 +275,7 @@ export function ManagerModule() {
                       <h4 className="font-semibold">{approval.type}</h4>
                       <p className="text-sm text-gray-600">{approval.description}</p>
                       {approval.amount && (
-                        <p className="text-sm font-medium text-green-600">${approval.amount.toLocaleString()}</p>
+                        <p className="text-sm font-medium text-green-600">{formatMWK(approval.amount)}</p>
                       )}
                     </div>
                     <div className="flex gap-2">
@@ -310,7 +317,7 @@ export function ManagerModule() {
                       <p className="text-sm text-gray-600">Based on current trends</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold text-green-600">$28,000</p>
+                      <p className="font-semibold text-green-600">{formatMWK(28000)}</p>
                       <p className="text-sm text-gray-600">+14% vs last month</p>
                     </div>
                   </div>
