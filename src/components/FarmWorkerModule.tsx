@@ -37,6 +37,22 @@ export function FarmWorkerModule() {
   const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  // New forms state
+  const [incubationForm, setIncubationForm] = useState({
+    breed: '',
+    eggCount: '',
+    incubatorId: '1',
+  });
+  const [hatchForm, setHatchForm] = useState({
+    breed: '',
+    hatched: '',
+  });
+  const [manureForm, setManureForm] = useState({
+    bags: '',
+    weightKg: '',
+    source: 'adult',
+  });
+
   useEffect(() => {
     loadData();
   }, []);
@@ -80,6 +96,81 @@ export function FarmWorkerModule() {
       } finally {
         setLoading(false);
       }
+    }
+  };
+
+  // Start incubation: transfer eggs to incubator and refresh list
+  const handleStartIncubation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!incubationForm.breed || !incubationForm.eggCount || !incubationForm.incubatorId) {
+      alert('Please fill in all incubation fields');
+      return;
+    }
+    // Capacity validation: 12,000 for Giant Quails; 4,000 for chicken breeds
+    const eggs = parseInt(incubationForm.eggCount);
+    if (isNaN(eggs) || eggs <= 0) {
+      alert('Egg count must be a positive number');
+      return;
+    }
+    const isQuail = (incubationForm.breed || '').toLowerCase().includes('quail');
+    const cap = isQuail ? 12000 : 4000;
+    if (eggs > cap) {
+      alert(`Capacity exceeded for this incubator. Max allowed is ${cap.toLocaleString()} eggs for ${isQuail ? 'Giant Quails' : 'chicken breeds'}.`);
+      return;
+    }
+    try {
+      setLoading(true);
+      await farmAPI.startIncubation(incubationForm.breed, incubationForm.eggCount, incubationForm.incubatorId);
+      const result = await farmAPI.getActiveIncubations();
+      setIncubationData(result.incubations || []);
+      setIncubationForm({ breed: '', eggCount: '', incubatorId: '1' });
+    } catch (error) {
+      console.error('Error starting incubation:', error);
+      alert('Failed to start incubation. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Record hatch output: creates a brooder batch and shows success rate
+  const handleRecordHatch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!hatchForm.breed || !hatchForm.hatched) {
+      alert('Please provide breed and number hatched');
+      return;
+    }
+    const hatched = parseInt(hatchForm.hatched);
+    if (isNaN(hatched) || hatched <= 0) {
+      alert('Hatched count must be a positive number');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      // Calculate total eggs in incubators for this breed to show success rate guidance
+      const eggsForBreed = incubationData
+        .filter((i: any) => (i.breed || '').toLowerCase() === hatchForm.breed.toLowerCase())
+        .reduce((sum: number, i: any) => sum + (parseInt(i.eggCount || i.eggs || 0) || 0), 0);
+      const success = eggsForBreed > 0 ? ((hatched / eggsForBreed) * 100).toFixed(1) : '—';
+
+      // Create new batch in brooder
+      await farmAPI.createBatch(hatchForm.breed, String(hatched), 'brooder');
+
+      // Refresh batches and incubations
+      const [batchesResult, incResult] = await Promise.all([
+        farmAPI.getActiveBatches(),
+        farmAPI.getActiveIncubations(),
+      ]);
+      setBatches(batchesResult.batches || []);
+      setIncubationData(incResult.incubations || []);
+
+      alert(`Hatch recorded. Success rate: ${success}%`);
+      setHatchForm({ breed: '', hatched: '' });
+    } catch (error) {
+      console.error('Error recording hatch:', error);
+      alert('Failed to record hatch. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -141,6 +232,25 @@ export function FarmWorkerModule() {
       }
     } else if (weight !== null) {
       alert('Please enter a valid weight');
+    }
+  };
+
+  const handleRecordManure = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!manureForm.bags) {
+      alert('Please enter number of bags');
+      return;
+    }
+    try {
+      setLoading(true);
+      await farmAPI.recordManure(manureForm.bags, manureForm.weightKg, manureForm.source);
+      setManureForm({ bags: '', weightKg: '', source: 'adult' });
+      alert('Manure recorded and added to inventory!');
+    } catch (error) {
+      console.error('Error recording manure:', error);
+      alert('Failed to record manure. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -240,6 +350,83 @@ export function FarmWorkerModule() {
         </TabsContent>
 
         <TabsContent value="incubation" className="space-y-6">
+          <div className="grid lg:grid-cols-2 gap-6">
+            {/* Start Incubation */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Thermometer className="w-5 h-5 text-orange-600" />
+                  Start Incubation
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleStartIncubation} className="space-y-4">
+                  <div>
+                    <Label>Breed</Label>
+                    <Select value={incubationForm.breed} onValueChange={(v) => setIncubationForm(prev => ({ ...prev, breed: v }))}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select breed" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {breeds.map(b => (<SelectItem key={b} value={b}>{b}</SelectItem>))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Egg Count</Label>
+                    <Input type="number" value={incubationForm.eggCount} onChange={(e) => setIncubationForm(prev => ({ ...prev, eggCount: e.target.value }))} placeholder="Number of eggs" />
+                  </div>
+                  <div>
+                    <Label>Incubator</Label>
+                    <Select value={incubationForm.incubatorId} onValueChange={(v) => setIncubationForm(prev => ({ ...prev, incubatorId: v }))}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select incubator" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[1,2,3,4,5].map(n => (<SelectItem key={n} value={String(n)}>Incubator {n}</SelectItem>))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="text-xs text-gray-600">
+                    Capacity note: Chicken breeds up to 4,000 eggs per incubator; Giant Quails up to 12,000.
+                  </div>
+                  <Button type="submit" className="w-full bg-red-600 hover:bg-red-700" disabled={loading}>Start Incubation</Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            {/* Record Hatch Output */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Record Hatch Output</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleRecordHatch} className="space-y-4">
+                  <div>
+                    <Label>Breed</Label>
+                    <Select value={hatchForm.breed} onValueChange={(v) => setHatchForm(prev => ({ ...prev, breed: v }))}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select breed" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {breeds.map(b => (<SelectItem key={b} value={b}>{b}</SelectItem>))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Hatched Chicks</Label>
+                    <Input type="number" value={hatchForm.hatched} onChange={(e) => setHatchForm(prev => ({ ...prev, hatched: e.target.value }))} placeholder="Number hatched" />
+                  </div>
+                  <div className="text-xs text-gray-600">
+                    System will create a new batch in a brooder and compute hatch success vs eggs transferred for this breed.
+                  </div>
+                  <Button type="submit" className="w-full bg-green-600 hover:bg-green-700" disabled={loading}>Record Hatch</Button>
+                </form>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Active Incubations List */}
           <div className="grid gap-6">
             {incubationData.length > 0 ? incubationData.map((incubation, index) => (
               <Card key={incubation.id || index}>
@@ -322,7 +509,7 @@ export function FarmWorkerModule() {
         </TabsContent>
 
         <TabsContent value="processing" className="space-y-6">
-          <div className="grid lg:grid-cols-2 gap-6">
+          <div className="grid lg:grid-cols-3 gap-6">
             <Card>
               <CardHeader>
                 <CardTitle>Ready for Processing</CardTitle>
@@ -371,6 +558,40 @@ export function FarmWorkerModule() {
                     Processed meat will appear here after processing batches
                   </div>
                 </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Record Manure</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleRecordManure} className="space-y-4">
+                  <div>
+                    <Label>Bags</Label>
+                    <Input type="number" value={manureForm.bags} onChange={(e) => setManureForm(prev => ({ ...prev, bags: e.target.value }))} placeholder="Number of bags" />
+                  </div>
+                  <div>
+                    <Label>Approx. Weight (kg) per bag (optional)</Label>
+                    <Input type="number" step="0.1" value={manureForm.weightKg} onChange={(e) => setManureForm(prev => ({ ...prev, weightKg: e.target.value }))} placeholder="Weight per bag" />
+                  </div>
+                  <div>
+                    <Label>Source</Label>
+                    <Select value={manureForm.source} onValueChange={(v) => setManureForm(prev => ({ ...prev, source: v }))}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select source" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="brooder">Brooder</SelectItem>
+                        <SelectItem value="juvenile">Juvenile Housing</SelectItem>
+                        <SelectItem value="adult">Adult Housing</SelectItem>
+                        <SelectItem value="layers">Layers Housing</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="text-xs text-gray-600">Manure will be added to inventory for Sales.</div>
+                  <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" disabled={loading}>Record Manure</Button>
+                </form>
               </CardContent>
             </Card>
           </div>

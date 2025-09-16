@@ -130,6 +130,46 @@ export function SalesModule() {
     }
   };
 
+  const handleEditPrice = async (product: string, breed: string) => {
+    const current = inventory.find((i) => i.product === product && (i.breed || 'Mixed') === (breed || 'Mixed')) as any
+    const newPrice = prompt(`Set new price per ${current?.unit || 'unit'} for ${product}${breed ? ' - ' + breed : ''}:`, current ? String(current.price) : '')
+    if (newPrice === null) return
+    try {
+      setLoading(true)
+      await farmAPI.updatePrice(product, breed, newPrice)
+      const inv = await farmAPI.getInventory()
+      setInventory(inv.inventory || [])
+      alert('Price updated!')
+    } catch (error) {
+      console.error('Error updating price:', error)
+      alert('Failed to update price.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleGenerateReceipt = (order: any) => {
+    const win = window.open('', '_blank')
+    if (!win) return
+    const html = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Receipt ${order.id}</title>
+<style>body{font-family:Arial,sans-serif;padding:24px;} h1{color:#b91c1c;} .row{margin:6px 0;} .k{color:#555}</style>
+</head><body>
+<h1>FAGA POULTRY FARM</h1>
+<h2>Sales Receipt</h2>
+<div class="row"><span class="k">Receipt #:</span> ${order.id}</div>
+<div class="row"><span class="k">Customer:</span> ${order.customer}</div>
+<div class="row"><span class="k">Product:</span> ${order.product}</div>
+<div class="row"><span class="k">Quantity:</span> ${order.quantity}</div>
+<div class="row"><span class="k">Total Value:</span> MWK ${order.value?.toLocaleString?.() || order.value}</div>
+<div class="row"><span class="k">Status:</span> ${order.status}</div>
+<p style="margin-top:24px;">Thank you for your business!</p>
+<script>window.print()</script>
+</body></html>`
+    win.document.write(html)
+    win.document.close()
+  }
+
   const filteredInventory = selectedProduct && selectedProduct !== 'all' 
     ? inventory.filter(item => item.product.toLowerCase().includes(selectedProduct.toLowerCase()))
     : inventory;
@@ -269,7 +309,7 @@ export function SalesModule() {
                         <p className="text-sm text-gray-600">{formatMWK(item.price)} per {item.unit}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2 sm:gap-4">
                       <div className="text-right">
                         <p className="font-semibold">{item.available} {item.unit}s</p>
                         {item.available > 100 ? (
@@ -280,6 +320,9 @@ export function SalesModule() {
                           <Badge className="bg-red-600 text-white">High Warning</Badge>
                         )}
                       </div>
+                      <Button size="sm" variant="outline" onClick={() => handleEditPrice(item.product, item.breed)}>
+                        Edit Price
+                      </Button>
                       <Button size="sm" className="bg-red-600 hover:bg-red-700">
                         <ShoppingCart className="w-4 h-4 mr-1" />
                         Order
@@ -337,6 +380,9 @@ export function SalesModule() {
                       </TableCell>
                       <TableCell>
                         <div className="flex gap-2">
+                          <Button size="sm" variant="outline" onClick={() => handleGenerateReceipt(order)}>
+                            Receipt
+                          </Button>
                           <Button size="sm" variant="outline">
                             <Eye className="w-4 h-4" />
                           </Button>

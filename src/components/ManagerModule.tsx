@@ -22,6 +22,34 @@ export function ManagerModule() {
   const [inventory, setInventory] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  const handleGenerateReport = () => {
+    try {
+      const lines: string[] = []
+      lines.push('Section,Field1,Field2,Field3,Field4')
+      lines.push('Inventory,Product,Breed,Price,Available')
+      inventory.forEach((i: any) => {
+        lines.push(`Inventory,${i.product},${i.breed || ''},${i.price},${i.available}`)
+      })
+      lines.push('Orders,OrderID,Customer,Product,Quantity,Value,Status')
+      orders.forEach((o: any) => {
+        lines.push(`Orders,${o.id},${o.customer},${o.product},${o.quantity},${o.value},${o.status}`)
+      })
+      const csv = lines.join('\n')
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `faga-report-${new Date().toISOString().slice(0,10)}.csv`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      console.error('Report generation failed', e)
+      alert('Failed to generate report')
+    }
+  }
+
   useEffect(() => {
     loadData();
   }, []);
@@ -107,7 +135,7 @@ export function ManagerModule() {
               <SelectItem value="quarter">This Quarter</SelectItem>
             </SelectContent>
           </Select>
-          <Button className="bg-red-600 hover:bg-red-700">
+          <Button className="bg-red-600 hover:bg-red-700" onClick={handleGenerateReport}>
             <Calendar className="w-4 h-4 mr-2" />
             Generate Report
           </Button>

@@ -327,17 +327,91 @@ export const farmAPI = {
       () => makeAuthenticatedRequest('/inventory'),
       async () => {
         await delay(250)
-        return {
-          inventory: [
-            { product: 'Eggs', breed: 'Mixed', price: 0.2, unit: 'piece', available: 450 },
-            { product: 'Day-old Chicks', breed: 'Sasso', price: 1.5, unit: 'chick', available: 180 },
-            { product: 'Juvenile Birds', breed: 'Mikolongwe', price: 4.0, unit: 'bird', available: 95 },
-            { product: 'Adult Birds', breed: 'Light Sussex', price: 8.0, unit: 'bird', available: 140 },
-            { product: 'Processed Meat', breed: 'Mixed', price: 6.5, unit: 'kg', available: 220 },
-          ],
-        }
+        // Read local overrides for prices and manure stock
+        let priceOverrides: Record<string, number> = {}
+        let manureStock = 0
+        try {
+          priceOverrides = JSON.parse(localStorage.getItem('pfms_price_overrides') || '{}')
+        } catch {}
+        try {
+          manureStock = parseInt(localStorage.getItem('pfms_manure_stock') || '0') || 0
+        } catch {}
+
+        const base = [
+          { product: 'Eggs', breed: 'Mixed', price: 0.2, unit: 'piece', available: 450 },
+          { product: 'Day-old Chicks', breed: 'Sasso', price: 1.5, unit: 'chick', available: 180 },
+          { product: 'Juvenile Birds', breed: 'Mikolongwe', price: 4.0, unit: 'bird', available: 95 },
+          { product: 'Adult Birds', breed: 'Light Sussex', price: 8.0, unit: 'bird', available: 140 },
+          { product: 'Processed Meat', breed: 'Mixed', price: 6.5, unit: 'kg', available: 220 },
+        ]
+        // Include Manure item (bags) using stored stock; default price may be overridden
+        base.push({ product: 'Manure', breed: 'Mixed', price: 1.2, unit: 'bag', available: manureStock })
+
+        const inventory = base.map((item) => {
+          const key = `${item.product}__${item.breed || 'Mixed'}`.toLowerCase()
+          const override = priceOverrides[key]
+          return override ? { ...item, price: override } : item
+        })
+
+        return { inventory }
       },
       'getInventory'
+    )
+  },
+
+  // Update price (mock/local override)
+  updatePrice: async (product: string, breed: string, newPrice: string) => {
+    if (!product || !newPrice) {
+      throw new Error('Product and new price are required')
+    }
+    if (isNaN(parseFloat(newPrice)) || parseFloat(newPrice) <= 0) {
+      throw new Error('Price must be a positive number')
+    }
+
+    return tryRealOrMock(
+      () => makeAuthenticatedRequest('/prices', {
+        method: 'PUT',
+        body: JSON.stringify({ product, breed, price: newPrice })
+      }),
+      async () => {
+        await delay(150)
+        try {
+          const key = `${product}__${(breed || 'Mixed')}`.toLowerCase()
+          const raw = localStorage.getItem('pfms_price_overrides') || '{}'
+          const parsed = JSON.parse(raw)
+          parsed[key] = parseFloat(newPrice)
+          localStorage.setItem('pfms_price_overrides', JSON.stringify(parsed))
+        } catch {}
+        return { ok: true }
+      },
+      'updatePrice'
+    )
+  },
+
+  // Record manure production (bags); increases manure stock in inventory (mock)
+  recordManure: async (bags: string, weightKg?: string, sourceFacility?: string) => {
+    if (!bags) {
+      throw new Error('Number of bags is required')
+    }
+    const n = parseInt(bags)
+    if (isNaN(n) || n <= 0) {
+      throw new Error('Bags must be a positive integer')
+    }
+
+    return tryRealOrMock(
+      () => makeAuthenticatedRequest('/manure', {
+        method: 'POST',
+        body: JSON.stringify({ bags, weightKg, sourceFacility })
+      }),
+      async () => {
+        await delay(200)
+        try {
+          const current = parseInt(localStorage.getItem('pfms_manure_stock') || '0') || 0
+          localStorage.setItem('pfms_manure_stock', String(current + n))
+        } catch {}
+        return { ok: true }
+      },
+      'recordManure'
     )
   },
 

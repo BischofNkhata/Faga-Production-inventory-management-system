@@ -22,7 +22,8 @@ import {
   TabsTrigger,
 } from "./components/ui/tabs";
 import { Badge } from "./components/ui/badge";
-import farmLogo from "figma:asset/1b2ab3e87cba04cd64914fe8c152f65529b1cdca.png";
+// @ts-ignore
+import farmLogo from "figma:assets/1b2ab3e87cba04cd64914fe8c152f65529b1cdca.png";
 import { LandingPage } from "./components/LandingPage";
 import { FarmWorkerModule } from "./components/FarmWorkerModule";
 import { SalesModule } from "./components/SalesModule";
