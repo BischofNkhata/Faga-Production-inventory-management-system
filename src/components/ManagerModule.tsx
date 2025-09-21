@@ -143,7 +143,7 @@ export function ManagerModule() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid md:grid-cols-4 gap-6">
+      <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
         {kpiData.map((kpi, index) => (
           <Card key={index}>
             <CardContent className="p-6">
@@ -198,7 +198,7 @@ export function ManagerModule() {
       </Card>
 
       <Tabs defaultValue="facilities" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-2">
           <TabsTrigger value="facilities" className="flex items-center gap-2"><Package className="w-4 h-4" /> Facilities</TabsTrigger>
           <TabsTrigger value="performance" className="flex items-center gap-2"><TrendingUp className="w-4 h-4" /> Performance</TabsTrigger>
           <TabsTrigger value="approvals" className="flex items-center gap-2"><CheckCircle className="w-4 h-4" /> Approvals</TabsTrigger>
@@ -245,47 +245,51 @@ export function ManagerModule() {
               <CardTitle>Breed Performance Analysis</CardTitle>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Breed</TableHead>
-                    <TableHead>Active Batches</TableHead>
-                    <TableHead>Mortality Rate</TableHead>
-                    <TableHead>Hatch Rate</TableHead>
-                    <TableHead>Revenue</TableHead>
-                    <TableHead>Performance</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {breedPerformance.map((breed, index) => (
-                    <TableRow key={index}>
-                      <TableCell className="font-medium">{breed.breed}</TableCell>
-                      <TableCell>{breed.batches}</TableCell>
-                      <TableCell>
-                        <span className={breed.mortality > 2.5 ? 'text-red-600' : 'text-green-600'}>
-                          {breed.mortality}%
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <span className={breed.hatchRate > 90 ? 'text-green-600' : 'text-yellow-600'}>
-                          {breed.hatchRate}%
-                        </span>
-                      </TableCell>
-                      <TableCell>{formatMWK(breed.revenue)}</TableCell>
-                      <TableCell>
-                        <Badge variant={
-                          breed.mortality < 2 && breed.hatchRate > 90 ? 'default' :
-                          breed.mortality < 3 && breed.hatchRate > 85 ? 'secondary' :
-                          'destructive'
-                        }>
-                          {breed.mortality < 2 && breed.hatchRate > 90 ? 'Excellent' :
-                           breed.mortality < 3 && breed.hatchRate > 85 ? 'Good' : 'Needs Attention'}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <div className="w-full overflow-x-auto">
+                <div className="min-w-[720px]">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Breed</TableHead>
+                        <TableHead>Active Batches</TableHead>
+                        <TableHead>Mortality Rate</TableHead>
+                        <TableHead>Hatch Rate</TableHead>
+                        <TableHead>Revenue</TableHead>
+                        <TableHead>Performance</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {breedPerformance.map((breed, index) => (
+                        <TableRow key={index}>
+                          <TableCell className="font-medium">{breed.breed}</TableCell>
+                          <TableCell>{breed.batches}</TableCell>
+                          <TableCell>
+                            <span className={breed.mortality > 2.5 ? 'text-red-600' : 'text-green-600'}>
+                              {breed.mortality}%
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <span className={breed.hatchRate > 90 ? 'text-green-600' : 'text-yellow-600'}>
+                              {breed.hatchRate}%
+                            </span>
+                          </TableCell>
+                          <TableCell>{formatMWK(breed.revenue)}</TableCell>
+                          <TableCell>
+                            <Badge variant={
+                              breed.mortality < 2 && breed.hatchRate > 90 ? 'default' :
+                              breed.mortality < 3 && breed.hatchRate > 85 ? 'secondary' :
+                              'destructive'
+                            }>
+                              {breed.mortality < 2 && breed.hatchRate > 90 ? 'Excellent' :
+                               breed.mortality < 3 && breed.hatchRate > 85 ? 'Good' : 'Needs Attention'}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

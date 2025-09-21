@@ -79,23 +79,23 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
   ];
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col bg-gradient-to-br from-red-50 via-white to-yellow-50">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-red-50 via-white to-yellow-50">
       {/* Hero Section */}
       <div className="relative">
         <div className="absolute inset-0 bg-gradient-to-r from-red-600/10 to-yellow-600/10"></div>
         
         {/* Header */}
         <div className="relative bg-white/80 backdrop-blur-sm border-b border-red-100">
-          <div className="max-w-7xl mx-auto px-6 py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <img src={farmLogo} alt="Faga Poultry Farm" className="h-16 w-auto" />
-                <div>
-                  <h1 className="text-red-600 text-2xl font-bold">FAGA POULTRY FARM</h1>
-                  <p className="text-gray-600">Production Inventory Management System</p>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                <img src={farmLogo} alt="Faga Poultry Farm" className="h-10 sm:h-16 w-auto" />
+                <div className="min-w-0">
+                  <h1 className="text-red-600 text-lg sm:text-2xl font-bold truncate">FAGA POULTRY FARM</h1>
+                  <p className="text-gray-600 text-sm truncate">Production Inventory Management System</p>
                 </div>
               </div>
-              <Button onClick={onGetStarted} className="bg-red-600 hover:bg-red-700">
+              <Button onClick={onGetStarted} className="bg-red-600 hover:bg-red-700 w-full sm:w-auto">
                 Get Started
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
@@ -104,20 +104,20 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
         </div>
 
         {/* Hero Content */}
-        <div className="relative max-w-7xl mx-auto px-6 py-8 lg:py-12">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-8 lg:py-12">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="space-y-8">
               <Badge variant="secondary" className="w-fit">
                 🚀 Modern Farm Management
               </Badge>
               
               <div className="space-y-6">
-                <h2 className="text-4xl lg:text-6xl font-bold text-gray-900">
+                <h2 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-gray-900">
                   Streamline Your
                   <span className="text-red-600 block">Poultry Operations</span>
                 </h2>
                 
-                <p className="text-xl text-gray-600 leading-relaxed">
+                <p className="text-base sm:text-lg lg:text-xl text-gray-600 leading-relaxed">
                   Complete production inventory management system designed specifically for poultry farms. 
                   Track your entire production cycle from egg collection to sales with real-time data synchronization.
                 </p>
@@ -125,16 +125,16 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
 
               {/* Horizontal Nav with Icons to avoid scrolling */}
               <div className="flex flex-wrap gap-3">
-                <Button onClick={onGetStarted} size="lg" className="bg-red-600 hover:bg-red-700">
+                <Button onClick={onGetStarted} size="sm" className="sm:size-default bg-red-600 hover:bg-red-700">
                   <Users className="mr-2 h-5 w-5" /> Get Started
                 </Button>
-                <Button onClick={onGetStarted} variant="outline" size="lg" className="border-red-200 text-red-600 hover:bg-red-50">
+                <Button onClick={onGetStarted} variant="outline" size="sm" className="sm:size-default border-red-200 text-red-600 hover:bg-red-50">
                   <Egg className="mr-2 h-5 w-5" /> Farm Worker
                 </Button>
-                <Button onClick={onGetStarted} variant="outline" size="lg" className="border-red-200 text-red-600 hover:bg-red-50">
+                <Button onClick={onGetStarted} variant="outline" size="sm" className="sm:size-default border-red-200 text-red-600 hover:bg-red-50">
                   <Package className="mr-2 h-5 w-5" /> Sales
                 </Button>
-                <Button onClick={onGetStarted} variant="outline" size="lg" className="border-red-200 text-red-600 hover:bg-red-50">
+                <Button onClick={onGetStarted} variant="outline" size="sm" className="sm:size-default border-red-200 text-red-600 hover:bg-red-50">
                   <BarChart3 className="mr-2 h-5 w-5" /> Manager
                 </Button>
               </div>
@@ -158,7 +158,7 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
                 <img 
                   src={farmLogo} 
                   alt="Faga Poultry Farm Management" 
-                  className="w-full h-auto rounded-2xl shadow-2xl border-8 border-white"
+                  className="w-full h-auto rounded-2xl shadow-2xl border-4 sm:border-8 border-white"
                 />
                 <div className="absolute inset-0 bg-gradient-to-tr from-red-600/20 to-transparent rounded-2xl"></div>
               </div>
